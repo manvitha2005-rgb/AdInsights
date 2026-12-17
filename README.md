@@ -31,8 +31,11 @@ AdInsights/
 │   ├── database.py
 │   ├── dashboard.html
 │   └── test_db.py
+├── screenshots/
+│   └── dashboard.png
 ├── .env.example
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
