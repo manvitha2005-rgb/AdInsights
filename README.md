@@ -1,7 +1,9 @@
 # AdInsights – Advertising Campaign Analytics Dashboard
 
 AdInsights is a web-based advertising campaign analytics dashboard built using **Python, FastAPI, MySQL, and Chart.js**. It helps users store campaign data, calculate key advertising performance metrics, and visualize campaign performance.
+## Dashboard Preview
 
+![AdInsights Dashboard](screenshots/dashboard.png)
 ## Features
 
 - **Campaign Management:** Store advertising campaign records in MySQL.
