@@ -55,7 +55,7 @@ AdInsights/
 3. Install dependencies:
 
    ```bash
-   python -m pip install fastapi uvicorn pymysql python-dotenv
+   python -m pip install -r requirements.txt
    ```
 
 4. Configure your `.env` file with your MySQL password:
