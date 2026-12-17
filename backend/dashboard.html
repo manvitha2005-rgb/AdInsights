@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AdInsights Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    input, button { padding: 6px; margin: 3px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background: #1f4e79; color: white; }
+    .chart { max-width: 700px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <h1>AdInsights Dashboard</h1>
+
+  <form id="form">
+    <input name="name" placeholder="Campaign name" maxlength="100" required>
+    <input name="impressions" type="number" min="0" placeholder="Impressions" required>
+    <input name="clicks" type="number" min="0" placeholder="Clicks" required>
+    <input name="conversions" type="number" min="0" placeholder="Conversions" required>
+    <input name="spend" type="number" min="0" step="0.01" placeholder="Spend" required>
+    <button>Add campaign</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Campaign</th><th>Impressions</th><th>Clicks</th><th>Conversions</th>
+          <th>Spend</th><th>CTR %</th><th>CPC</th><th>Conversion %</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="chart"><canvas id="chart"></canvas></div>
+
+  <script>
+    fetch("/campaigns/metrics")
+      .then(response => response.json())
+      .then(data => {
+        const campaigns = data.campaign_metrics;
+
+        for (const c of campaigns) {
+          const row = document.getElementById("rows").insertRow();
+          [c.campaign_name, c.impressions, c.clicks, c.conversions,
+           c.spend, c.CTR, c.CPC, c.conversion_rate]
+            .forEach(value => row.insertCell().textContent = value);
+        }
+
+        new Chart(document.getElementById("chart"), {
+          type: "bar",
+          data: {
+            labels: campaigns.map(c => c.campaign_name),
+            datasets: [
+              { label: "CTR %", data: campaigns.map(c => c.CTR) },
+              { label: "Conversion %", data: campaigns.map(c => c.conversion_rate) }
+            ]
+          },
+          options: { scales: { y: { beginAtZero: true } } }
+        });
+      });
+
+    document.getElementById("form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const response = await fetch("/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(event.target)))
+      });
+      if (response.ok) {
+        location.reload();
+      } else {
+        alert("Could not add campaign. Error " + response.status);
+      }
+    });
+  </script>
+</body>
+</html>
